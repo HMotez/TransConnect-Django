@@ -30,3 +30,21 @@
   4. `reference` générée automatiquement (`EXP-XXXXXXXX`), `statut` avec les clés `publiee / attribuee / en_cours / livree / annulee`, noms corrigés
   5. DateTimeField car le diagramme indique `datetime`
 - Problème rencontré : un premier jet générait `user_id` via `default=` avec une requête en base, ce qui faisait planter `manage.py check` → génération déplacée dans `save()`
+
+## Entrée 2026-10-11
+- Outil IA utilisé : assistant IA
+- Prompt : Vérifier les contraintes manquantes de la section III, puis compléter les modèles et implémenter les règles métier de la section IV
+- Sortie obtenue (résumé) : Contraintes de la section III complétées sur les 5 entités, règles métier 1 à 7 implémentées dans `Offre.clean()` / `Offre.save()`, migrations 0002 générées et appliquées
+- Écarts identifiés vs cahier des charges :
+  1. `RegexValidator` importé depuis `django.core.exceptions` (ImportError) et `MinValueValidator` non importé dans Offre (NameError)
+  2. `user_id` aléatoire au lieu du format `AAuserNN`
+  3. `Vehicule.clean()` défini hors de la classe (jamais appelé)
+  4. Expedition : `reference` régénérée à chaque `save()` et `str + int` dans le compteur ; pas de validateur sur `poids_kg` ; règle « chargeur » absente
+  5. Offre : validateur du délai placé sur `statut` ; pas de validateur sur `prix` ; aucune règle de la section IV
+- Correction apportée et justification :
+  1. Imports corrigés
+  2. `user_id` = 2 derniers chiffres de l'année + `user` + compteur 00–99 remis à zéro chaque année (+ RegexValidator de format)
+  3. `clean()` indenté dans la classe, `save()` appelle `full_clean()` pour que la règle s'applique aussi hors formulaire
+  4. Référence générée uniquement à la création (`if not self.reference`), `int()` sur le compteur, `MinValueValidator(0.01)` sur `poids_kg`, `clean()` vérifiant `type_entreprise == 'chargeur'`
+  5. `MinValueValidator` sur `prix` (> 0) et `delai_jours` (>= 1) ; `clean()` couvre les règles 1, 2, 3, 4, 6, 7 (table `CAPACITE_MAX_KG` par type de véhicule) ; `save()` applique la cascade de la règle 5 dans une transaction (expédition → `attribuee`, autres offres `proposee` → `refusee`)
+- Vérification : script exécuté dans le shell Django (transaction annulée) — chaque contrainte et chaque règle 1 à 7 lève bien l'erreur attendue, la cascade fonctionne
