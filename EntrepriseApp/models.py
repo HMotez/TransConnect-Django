@@ -26,7 +26,7 @@ class Utilisateur(AbstractUser):
     user_id=models.CharField(max_length=8,primary_key=True,editable=False,validators=[RegexValidator(regex=r'^\d{2}user\d{2}$',message="Le user_id doit suivre le format AAuserNN")])
     email=models.EmailField(unique=True,validators=[validate_email])
     telephone=models.CharField(max_length=15,blank=True,null=True)
-    role=models.CharField(max_length=20,choices=ROLE_CHOICES)
+    role=models.CharField(max_length=20,choices=ROLE_CHOICES,default='chargeur')
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
 

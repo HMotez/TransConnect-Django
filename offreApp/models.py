@@ -45,6 +45,9 @@ class Offre(models.Model):
         if nouvelle and not self.vehicule.disponible:
             errors.setdefault('vehicule',"Ce véhicule n'est pas disponible.")
 
+        if self.vehicule.type_vehicule not in self.vehicule.CAPACITE_MAX_KG:
+            errors.setdefault('vehicule',"Type de véhicule non reconnu.")
+
         capacite_max=self.vehicule.CAPACITE_MAX_KG.get(self.vehicule.type_vehicule)
         if capacite_max is not None and self.expedition.poids_kg>capacite_max:
             errors.setdefault('vehicule',f"Un véhicule de type '{self.vehicule.get_type_vehicule_display()}' ne peut pas transporter {self.expedition.poids_kg} kg (max {capacite_max} kg).")
