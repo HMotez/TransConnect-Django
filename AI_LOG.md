@@ -48,3 +48,7 @@
   4. Référence générée uniquement à la création (`if not self.reference`), `int()` sur le compteur, `MinValueValidator(0.01)` sur `poids_kg`, `clean()` vérifiant `type_entreprise == 'chargeur'`
   5. `MinValueValidator` sur `prix` (> 0) et `delai_jours` (>= 1) ; `clean()` couvre les règles 1, 2, 3, 4, 6, 7 (table `CAPACITE_MAX_KG` par type de véhicule) ; `save()` applique la cascade de la règle 5 dans une transaction (expédition → `attribuee`, autres offres `proposee` → `refusee`)
 - Vérification : script exécuté dans le shell Django (transaction annulée) — chaque contrainte et chaque règle 1 à 7 lève bien l'erreur attendue, la cascade fonctionne
+
+
+
+
