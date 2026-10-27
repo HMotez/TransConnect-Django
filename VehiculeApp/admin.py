@@ -9,6 +9,7 @@ class VehiculeAdmin(admin.ModelAdmin):
     list_editable = ('capacite_kg', 'disponible')
     search_fields = ('immatriculation', 'entreprise__raison_sociale')
     list_per_page = 10
+    ordering = ('-created_at',)
     date_hierarchy = 'created_at'
     fieldsets = (
         ('Informations general', {'fields': ('immatriculation', 'type_vehicule', 'capacite_kg')}),

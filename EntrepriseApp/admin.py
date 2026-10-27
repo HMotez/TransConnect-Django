@@ -29,8 +29,8 @@ class UtilisateurAdmin(UserAdmin):
 class vehiculeInline(admin.TabularInline):
     model = Vehicule
     extra = 4
-     
-   
+    fields = ('immatriculation', 'type_vehicule', 'capacite_kg', 'disponible')
+
 
 @admin.register(Entreprise)
 class EntrepriseAdmin(admin.ModelAdmin):
@@ -42,6 +42,7 @@ class EntrepriseAdmin(admin.ModelAdmin):
     list_per_page = 10
     date_hierarchy = 'created_at'
     list_editable = ('type_entreprise',)
+    ordering = ('-created_at',)
     fieldsets = (
         ('Informations general' , {'fields': ('raison_sociale', 'matricule_fiscal')}),
         ('Entreprise Info', {'fields': ('type_entreprise', 'adresse' , 'utilisateur')}),
