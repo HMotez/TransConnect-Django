@@ -1,0 +1,49 @@
+<h1> détails de l'expédition {{ expedition.reference }}</h1>
+<table border="1">
+    <tr>
+        <th>Entreprise</th>
+        <th>Ville départ</th>
+        <th>Ville arrivée</th>
+        <th>Poids (kg)</th>
+        <th>Date souhaitée</th>
+        <th>Statut</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>{{ expedition.entreprise }}</td>
+        <td>{{ expedition.ville_depart }}</td>
+        <td>{{ expedition.ville_arrivee }}</td>
+        <td>{{ expedition.poids_kg }}</td>
+        <td>{{ expedition.date_souhaitee }}</td>
+        <td>{{ expedition.get_statut_display }}</td>
+        <td>{{ expedition.description|default:"-" }}</td>
+    </tr>
+</table>
+
+<h2>Offres</h2>
+<table border="1">
+    <tr>
+        <th>Transporteur</th>
+        <th>Véhicule</th>
+        <th>Prix (TND)</th>
+        <th>Délai (jours)</th>
+        <th>Statut</th>
+        <th>Date de proposition</th>
+    </tr>
+    {% for o in offres %}
+    <tr>
+        <td>{{ o.transporteur }}</td>
+        <td>{{ o.vehicule }}</td>
+        <td>{{ o.prix }}</td>
+        <td>{{ o.delai_jours }}</td>
+        <td>{{ o.get_statut_display }}</td>
+        <td>{{ o.date_proposition }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6">Aucune offre pour cette expédition</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<a href="{% url 'expeditions:Liste' %}">Retour à la liste</a>
