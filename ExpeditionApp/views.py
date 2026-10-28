@@ -1,6 +1,6 @@
 from django.http import request
 from django.shortcuts import get_object_or_404, render
-from django.views.generic import ListView
+from django.views.generic import DetailView, ListView
 from ExpeditionApp.models import Expedition
 from .models import Expedition
 # Create your views here.
@@ -19,13 +19,20 @@ class ExpeditionListView(ListView):
     template_name = 'expeditions/liste.html'
     context_object_name = 'expeditions'
 
+    def get_queryset(self):
+        return (
+            Expedition.objects
+            .filter(statut='publiee')
+            .select_related('entreprise')
+            .order_by('-created_at')
+        )
   
 
 
 
 
 
-
+"""
 def detail_expedition(request, reference):
     expedition = get_object_or_404(Expedition, reference=reference)
     offres = (
@@ -35,3 +42,20 @@ def detail_expedition(request, reference):
     )
     return render(request,'expeditions/detail.html',{'expedition': expedition, 'offres': offres},
 )
+
+"""
+
+
+class ExpeditionDetailView(DetailView):
+    model = Expedition
+    template_name = 'expeditions/detail.html'
+    context_object_name = 'expedition'
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['offres'] = (
+            self.object.offres # Or related_name
+            .select_related('transporteur', 'vehicule')
+        )
+        return context
