@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Véhicules{% endblock %}
+
+{% block content %}
+<h1>Liste des véhicules ({{ vehicules|length }} véhicule{{ vehicules|length|pluralize }})</h1>
+<p><a href="{% url 'Vehicules:create' %}">+ Nouveau véhicule</a></p>
+<table>
+    <tr>
+        <th>Immatriculation</th>
+        <th>Type</th>
+        <th>Capacité (kg)</th>
+        <th>Disponible</th>
+        <th>Entreprise</th>
+        <th>Actions</th>
+    </tr>
+    {% for v in vehicules %}
+    <tr>
+        <td>{{ v.immatriculation|upper }}</td>
+        <td>{{ v.get_type_vehicule_display }}</td>
+        <td>{{ v.capacite_kg }}</td>
+        <td>{{ v.disponible|yesno:"Oui,Non" }}</td>
+        <td>{{ v.entreprise }}</td>
+        <td>
+            <a href="{% url 'Vehicules:update' v.pk %}">Update</a> |
+            <a href="{% url 'Vehicules:delete' v.pk %}">Delete</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6">Aucun véhicule enregistré</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
