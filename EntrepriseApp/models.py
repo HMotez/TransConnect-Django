@@ -38,10 +38,10 @@ class Utilisateur(AbstractUser):
         super().save(*args,**kwargs)
 
     @classmethod
-    def generer_user_id():
+    def generer_user_id(cls):
         annee=timezone.now().strftime('%y')
         prefix=f"{annee}user"
-        last_user=Utilisateur.objects.filter(user_id__startswith=prefix).order_by('user_id').last()
+        last_user=cls.objects.filter(user_id__startswith=prefix).order_by('user_id').last()
         compteur=int(last_user.user_id[-2:])+1 if last_user else 0
         if compteur>99:
             raise ValidationError("Le compteur a dépassé la limite de 99 utilisateurs pour cette année.")
