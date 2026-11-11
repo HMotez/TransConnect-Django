@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ entreprise.raison_sociale }}{% endblock %}
+
+{% block content %}
+<h1>{{ entreprise.raison_sociale }}</h1>
+<p>
+    <a href="{% url 'entreprises:modifier' entreprise.pk %}">Modifier</a> |
+    <a href="{% url 'entreprises:supprimer' entreprise.pk %}">Supprimer</a>
+</p>
+<table>
+    <tr>
+        <th>Matricule fiscal</th>
+        <th>Type</th>
+        <th>Responsable</th>
+        <th>Adresse</th>
+        <th>Créée le</th>
+    </tr>
+    <tr>
+        <td>{{ entreprise.matricule_fiscal|upper }}</td>
+        <td>{{ entreprise.get_type_entreprise_display }}</td>
+        <td>{{ entreprise.utilisateur.username }} ({{ entreprise.utilisateur.email }})</td>
+        <td>{{ entreprise.adresse|linebreaksbr }}</td>
+        <td>{{ entreprise.created_at|date:"d/m/Y" }}</td>
+    </tr>
+</table>
+
+{% if entreprise.type_entreprise == 'transporteur' %}
+<h2>Véhicules ({{ vehicules|length }})</h2>
+<table>
+    <tr>
+        <th>Immatriculation</th>
+        <th>Type</th>
+        <th>Capacité (kg)</th>
+        <th>Disponible</th>
+    </tr>
+    {% for v in vehicules %}
+    <tr>
+        <td>{{ v.immatriculation|upper }}</td>
+        <td>{{ v.get_type_vehicule_display }}</td>
+        <td>{{ v.capacite_kg }}</td>
+        <td>{{ v.disponible|yesno:"Oui,Non" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">Aucun véhicule</td></tr>
+    {% endfor %}
+</table>
+<p><a href="{% url 'offres:ajouter' entreprise.pk %}">+ Proposer une offre pour cette entreprise</a></p>
+{% else %}
+<h2>Expéditions ({{ expeditions|length }})</h2>
+<table>
+    <tr>
+        <th>Référence</th>
+        <th>Trajet</th>
+        <th>Poids (kg)</th>
+        <th>Statut</th>
+    </tr>
+    {% for x in expeditions %}
+    <tr>
+        <td><a href="{% url 'expeditions:detail' x.reference %}">{{ x.reference }}</a></td>
+        <td>{{ x.ville_depart }} → {{ x.ville_arrivee }}</td>
+        <td>{{ x.poids_kg|floatformat:0 }}</td>
+        <td>{{ x.get_statut_display }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">Aucune expédition</td></tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+<a href="{% url 'entreprises:liste' %}">Retour à la liste</a>
+{% endblock %}

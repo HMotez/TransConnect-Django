@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Modifier l'offre #{{ object.pk }}{% else %}Proposer une offre{% endif %}{% endblock %}
+
+{% block content %}
+{% if object %}
+    <h1>Modifier l'offre #{{ object.pk }} sur {{ object.expedition.reference }}</h1>
+{% else %}
+    <h1>Proposer une offre</h1>
+    <p>Transporteur : <strong>{{ entreprise.raison_sociale }}</strong></p>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{% if object %}Enregistrer{% else %}Envoyer l'offre{% endif %}</button>
+</form>
+
+{% if object %}
+    <a href="{% url 'offres:detail' object.pk %}">Annuler</a>
+{% else %}
+    <a href="{% url 'offres:liste' %}">Annuler</a>
+{% endif %}
+{% endblock %}

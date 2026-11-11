@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Modifier {{ object.raison_sociale }}{% else %}Nouvelle entreprise{% endif %}{% endblock %}
+
+{% block content %}
+<h1>{% if object %}Modifier l'entreprise {{ object.raison_sociale }}{% else %}Nouvelle entreprise{% endif %}</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Enregistrer</button>
+</form>
+
+{% if object %}
+    <a href="{% url 'entreprises:detail' object.pk %}">Annuler</a>
+{% else %}
+    <a href="{% url 'entreprises:liste' %}">Annuler</a>
+{% endif %}
+{% endblock %}

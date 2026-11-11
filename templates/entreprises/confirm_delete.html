@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer {{ entreprise.raison_sociale }}{% endblock %}
+
+{% block content %}
+<h1>Supprimer l'entreprise {{ entreprise.raison_sociale }} ?</h1>
+<p>{{ entreprise.get_type_entreprise_display }} — {{ entreprise.matricule_fiscal|upper }}</p>
+<p class="error">Attention : tous ses véhicules, expéditions et offres seront aussi supprimés.</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirmer la suppression</button>
+    <a href="{% url 'entreprises:detail' entreprise.pk %}">Annuler</a>
+</form>
+{% endblock %}

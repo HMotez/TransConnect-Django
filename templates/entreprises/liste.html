@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Entreprises{% endblock %}
+
+{% block content %}
+<h1>Liste des entreprises ({{ entreprises|length }} entreprise{{ entreprises|length|pluralize }})</h1>
+<p><a href="{% url 'entreprises:ajouter' %}">+ Nouvelle entreprise</a></p>
+<table>
+    <tr>
+        <th>Raison sociale</th>
+        <th>Matricule fiscal</th>
+        <th>Type</th>
+        <th>Responsable</th>
+        <th>Actions</th>
+    </tr>
+    {% for e in entreprises %}
+    <tr>
+        <td><a href="{% url 'entreprises:detail' e.pk %}">{{ e.raison_sociale }}</a></td>
+        <td>{{ e.matricule_fiscal|upper }}</td>
+        <td>{{ e.get_type_entreprise_display }}</td>
+        <td>{{ e.utilisateur.username }}</td>
+        <td>
+            <a href="{% url 'entreprises:modifier' e.pk %}">Update</a> |
+            <a href="{% url 'entreprises:supprimer' e.pk %}">Delete</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5">Aucune entreprise enregistrée</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
