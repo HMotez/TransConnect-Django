@@ -22,4 +22,7 @@ urlpatterns = [
     path("home/<str:name>/", homePageWithName),
     path('admin/', admin.site.urls),
     path("expeditions/", include("ExpeditionApp.urls")),
+    path("vehicules/", include("VehiculeApp.urls")),
+
+
 ]

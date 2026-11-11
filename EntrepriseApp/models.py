@@ -37,7 +37,7 @@ class Utilisateur(AbstractUser):
             self.user_id=self.generer_user_id()
         super().save(*args,**kwargs)
 
-    @staticmethod
+    @classmethod
     def generer_user_id():
         annee=timezone.now().strftime('%y')
         prefix=f"{annee}user"

@@ -1,7 +1,10 @@
 from django.http import request
 from django.shortcuts import get_object_or_404, render
-from django.views.generic import DetailView, ListView
+from django.contrib import messages
+from django.urls import reverse, reverse_lazy
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 from ExpeditionApp.models import Expedition
+from .forms import ExpeditionForm
 from .models import Expedition
 # Create your views here.
 """"
@@ -59,3 +62,44 @@ class ExpeditionDetailView(DetailView):
             .select_related('transporteur', 'vehicule')
         )
         return context
+
+
+class ExpeditionCreateView(CreateView):
+    model = Expedition
+    form_class = ExpeditionForm
+    template_name = 'expeditions/form.html'
+
+    def form_valid(self, form):
+        messages.success(self.request, "Expédition créée avec succès.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse('expeditions:detail', args=[self.object.reference])
+
+
+class ExpeditionUpdateView(UpdateView):
+    model = Expedition
+    form_class = ExpeditionForm
+    template_name = 'expeditions/form.html'
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
+    def form_valid(self, form):
+        messages.success(self.request, "Expédition modifiée avec succès.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse('expeditions:detail', args=[self.object.reference])
+
+
+class ExpeditionDeleteView(DeleteView):
+    model = Expedition
+    template_name = 'expeditions/confirm_delete.html'
+    context_object_name = 'expedition'
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+    success_url = reverse_lazy('expeditions:Liste')
+
+    def form_valid(self, form):
+        messages.success(self.request, f"Expédition {self.object.reference} supprimée.")
+        return super().form_valid(form)

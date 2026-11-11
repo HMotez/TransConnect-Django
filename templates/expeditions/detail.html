@@ -1,5 +1,14 @@
-<h1> détails de l'expédition {{ expedition.reference }}</h1>
-<table border="1">
+{% extends 'base.html' %}
+
+{% block title %}Expédition {{ expedition.reference }}{% endblock %}
+
+{% block content %}
+<h1>Détails de l'expédition {{ expedition.reference }}</h1>
+<p>
+    <a href="{% url 'expeditions:modifier' expedition.reference %}">Modifier</a> |
+    <a href="{% url 'expeditions:supprimer' expedition.reference %}">Supprimer</a>
+</p>
+<table>
     <tr>
         <th>Entreprise</th>
         <th>Ville départ</th>
@@ -21,7 +30,7 @@
 </table>
 
 <h2>Offres</h2>
-<table border="1">
+<table>
     <tr>
         <th>Transporteur</th>
         <th>Véhicule</th>
@@ -47,3 +56,4 @@
 </table>
 
 <a href="{% url 'expeditions:Liste' %}">Retour à la liste</a>
+{% endblock %}

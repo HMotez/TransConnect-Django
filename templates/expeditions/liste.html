@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Expéditions publiées{% endblock %}
+
+{% block content %}
+<h1>Liste des expéditions publiées</h1>
+<p><a href="{% url 'expeditions:ajouter' %}">+ Nouvelle expédition</a></p>
+<table>
+    <tr>
+        <th>Référence</th>
+        <th>Trajet</th>
+        <th>Poids (kg)</th>
+        <th>Date souhaitée</th>
+        <th>Entreprise</th>
+        <th>Actions</th>
+    </tr>
+    {% for e in expeditions %}
+    <tr>
+        <td><a href="{% url 'expeditions:detail' e.reference %}">{{ e.reference }}</a></td>
+        <td>{{ e.ville_depart }} → {{ e.ville_arrivee }}</td>
+        <td>{{ e.poids_kg }}</td>
+        <td>{{ e.date_souhaitee|date:"d/m/Y" }}</td>
+        <td>{{ e.entreprise }}</td>
+        <td>
+            <a href="{% url 'expeditions:modifier' e.reference %}">Update</a> |
+            <a href="{% url 'expeditions:supprimer' e.reference %}">Delete</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6">Aucune expédition publiée</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

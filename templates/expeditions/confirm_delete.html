@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer {{ expedition.reference }}{% endblock %}
+
+{% block content %}
+<h1>Supprimer l'expédition {{ expedition.reference }} ?</h1>
+<p>{{ expedition.ville_depart }} → {{ expedition.ville_arrivee }} ({{ expedition.poids_kg }} kg)</p>
+<p class="error">Attention : les offres liées à cette expédition seront aussi supprimées.</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirmer la suppression</button>
+    <a href="{% url 'expeditions:detail' expedition.reference %}">Annuler</a>
+</form>
+{% endblock %}
