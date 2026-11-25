@@ -17,8 +17,14 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from EntrepriseApp.views import ConnexionView, InscriptionView
+from ExpeditionApp.apr_views import ExpeditionViewSet
 from .views import accueil, homePageWithName
+from rest_framework.routers import DefaultRouter
+router= DefaultRouter()
+router.register('expeditions',ExpeditionViewSet)
+
 urlpatterns = [
+    path('api/', include(router.urls)),
     path('users/inscription/', InscriptionView.as_view(), name='inscription'),
     path('users/login/', ConnexionView.as_view(), name='login'),
     path('users/', include('django.contrib.auth.urls')),

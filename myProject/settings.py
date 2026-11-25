@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     'VehiculeApp',
     'ExpeditionApp',
     'offreApp',
+    'rest_framework',
+    'django_filters',
     
 ]
 
