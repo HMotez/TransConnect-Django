@@ -16,8 +16,12 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from EntrepriseApp.views import ConnexionView, InscriptionView
 from .views import accueil, homePageWithName
 urlpatterns = [
+    path('users/inscription/', InscriptionView.as_view(), name='inscription'),
+    path('users/login/', ConnexionView.as_view(), name='login'),
+    path('users/', include('django.contrib.auth.urls')),
     path("", accueil, name="accueil"),
     path("home/<str:name>/", homePageWithName),
     path('admin/', admin.site.urls),

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Connexion · TransConnect{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth auth-sm">
+    <aside class="auth-aside" aria-hidden="true">
+        <div class="auth-aside-inner">
+            <span class="auth-badge">Espace membres</span>
+            <h2>Content de vous revoir.</h2>
+            <ul class="auth-perks">
+                <li><span>✓</span>Suivez vos expéditions et leurs offres</li>
+                <li><span>✓</span>Gérez votre flotte de véhicules</li>
+                <li><span>✓</span>Acceptez la meilleure offre en un clic</li>
+            </ul>
+            <div class="auth-cubes">
+                <span class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+        </div>
+    </aside>
+
+    <section class="auth-card">
+        <header class="auth-head">
+            <h1>Connexion</h1>
+            <p>Pas encore de compte ? <a href="{% url 'inscription' %}">S'inscrire</a></p>
+        </header>
+
+        <form method="post" class="auth-form auth-form-1col" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% if form.non_field_errors %}<div class="wide">{{ form.non_field_errors }}</div>{% endif %}
+
+            {% include "registration/_field.html" with f=form.username wide=True %}
+            {% include "registration/_field.html" with f=form.password wide=True password=True %}
+
+            <button type="submit" class="auth-submit wide">
+                Se connecter
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/auth.js' %}"></script>
+{% endblock %}

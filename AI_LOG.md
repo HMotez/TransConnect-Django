@@ -62,3 +62,13 @@
   3. `reference` exclue du formulaire (générée dans `save()`), `statut` exclu (géré par la cascade des offres, règle 5), liste des entreprises limitée au type `chargeur`
   4. URL `ajouter/` placée avant `<str:reference>/` pour ne pas être interprétée comme une référence
 - Vérification : `manage.py check` sans erreur, 6 tests (`ExpeditionApp/tests.py`) passent : création, refus transporteur, refus poids nul, modification, suppression, affichage des pages
+
+## Entrée 2026-11-25
+- Outil IA utilisé : assistant IA
+- Prompt : Ajouter une page d'accueil et rendre le design plus professionnel et dynamique (motion design, effets 3D)
+- Sortie obtenue (résumé) : vue `accueil` (statistiques réelles depuis la base) sur `/`, template `home.html` avec un camion 3D en CSS pur sur une route animée (suit la souris et le scroll), compteurs animés, cartes 3D inclinables, étapes, défilement des dernières expéditions ; `base.html` modernisé (barre de navigation en verre avec pastille animée, logo cube 3D, fond animé, barre de progression, effet d'onde au clic)
+- Choix et justification :
+  1. 3D en CSS (transform-style: preserve-3d) plutôt qu'une bibliothèque : aucune dépendance, page légère
+  2. Les styles existants des tableaux, formulaires et boutons sont conservés : les pages CRUD n'ont pas eu à être modifiées
+  3. Animations désactivées si l'utilisateur a choisi « réduire les animations » ; la scène 3D ne s'anime que lorsqu'elle est visible
+- Vérification : `manage.py check` sans erreur, les 6 tests passent, toutes les pages répondent 200, rendu vérifié par capture d'écran

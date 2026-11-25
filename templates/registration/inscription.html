@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Inscription · TransConnect{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth">
+    <aside class="auth-aside" aria-hidden="true">
+        <div class="auth-aside-inner">
+            <span class="auth-badge">Inscription gratuite</span>
+            <h2>Rejoignez le réseau du fret tunisien.</h2>
+            <ul class="auth-perks">
+                <li><span>✓</span>Publiez vos expéditions en moins d'une minute</li>
+                <li><span>✓</span>Recevez des offres de transporteurs vérifiés</li>
+                <li><span>✓</span>Comparez prix, délais et véhicules au même endroit</li>
+            </ul>
+            <div class="auth-cubes">
+                <span class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+        </div>
+    </aside>
+
+    <section class="auth-card">
+        <header class="auth-head">
+            <h1>Créer un compte</h1>
+            <p>Déjà inscrit ? <a href="{% url 'login' %}">Se connecter</a></p>
+        </header>
+
+        <form method="post" class="auth-form" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="wide">{{ form.non_field_errors }}</div>{% endif %}
+
+            {% include "registration/_field.html" with f=form.username %}
+            {% include "registration/_field.html" with f=form.email %}
+            {% include "registration/_field.html" with f=form.telephone %}
+            {% include "registration/_field.html" with f=form.role %}
+            {% include "registration/_field.html" with f=form.password1 password=True %}
+            {% include "registration/_field.html" with f=form.password2 password=True %}
+
+            <button type="submit" class="auth-submit wide">
+                Créer mon compte
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/auth.js' %}"></script>
+{% endblock %}

@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
@@ -40,7 +41,7 @@ class OffreDetailView(DetailView):
         return Offre.objects.select_related('expedition', 'transporteur', 'vehicule')
 
 
-class OffreCreateView(CreateView):
+class OffreCreateView(LoginRequiredMixin, CreateView):
     """CreateView corrigée (section VI) : jamais fields = '__all__'."""
     model = Offre
     fields = ['expedition', 'vehicule', 'prix', 'delai_jours']  # transporteur et statut retirés
@@ -94,7 +95,7 @@ class OffreCreateView(CreateView):
         return reverse('expeditions:detail', kwargs={'reference': self.object.expedition.reference})
 
 
-class OffreUpdateView(UpdateView):
+class OffreUpdateView(LoginRequiredMixin, UpdateView):
     model = Offre
     form_class = OffreUpdateForm
     template_name = 'offres/form.html'
@@ -112,7 +113,7 @@ class OffreUpdateView(UpdateView):
         return reverse('offres:detail', args=[self.object.pk])
 
 
-class OffreDeleteView(DeleteView):
+class OffreDeleteView(LoginRequiredMixin, DeleteView):
     model = Offre
     template_name = 'offres/confirm_delete.html'
     context_object_name = 'offre'

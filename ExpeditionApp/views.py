@@ -1,6 +1,7 @@
 from django.http import request
 from django.shortcuts import get_object_or_404, render
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 from ExpeditionApp.models import Expedition
@@ -64,7 +65,7 @@ class ExpeditionDetailView(DetailView):
         return context
 
 
-class ExpeditionCreateView(CreateView):
+class ExpeditionCreateView(LoginRequiredMixin, CreateView):
     model = Expedition
     form_class = ExpeditionForm
     template_name = 'expeditions/form.html'
@@ -77,7 +78,7 @@ class ExpeditionCreateView(CreateView):
         return reverse('expeditions:detail', args=[self.object.reference])
 
 
-class ExpeditionUpdateView(UpdateView):
+class ExpeditionUpdateView(LoginRequiredMixin, UpdateView):
     model = Expedition
     form_class = ExpeditionForm
     template_name = 'expeditions/form.html'
@@ -92,7 +93,7 @@ class ExpeditionUpdateView(UpdateView):
         return reverse('expeditions:detail', args=[self.object.reference])
 
 
-class ExpeditionDeleteView(DeleteView):
+class ExpeditionDeleteView(LoginRequiredMixin, DeleteView):
     model = Expedition
     template_name = 'expeditions/confirm_delete.html'
     context_object_name = 'expedition'

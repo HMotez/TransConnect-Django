@@ -55,10 +55,10 @@ class Entreprise(models.Model):
     raison_sociale=models.CharField(max_length=100)
     matricule_fiscal=models.CharField(max_length=17,unique=True,validators=[RegexValidator(regex=r'^\d{7}[/ -]?[A-Za-z][/ -]?[ABDNPEabdnpe][/ -]?[MPCNEmpcne][/ -]?\d{3}$',message="Matricule fiscal invalide (ex. 1234567AAM000 ou 1234567/A/A/M/000)")])
     type_entreprise=models.CharField(max_length=20,choices=TYPE_CHOICES)
-    adresse=models.TextField(validators=[MinLengthValidator(20,"Un minimum de 20 caractères pour accepter l’adresse")])
+    adresse=models.TextField(validators=[MinLengthValidator(20,"Un minimum de 20 caractères pour accepter l’adresse")],verbose_name='Adresse du siège social')
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
-    utilisateur=models.OneToOneField(Utilisateur,on_delete=models.CASCADE,related_name='entreprise')
+    utilisateur=models.OneToOneField(Utilisateur,on_delete=models.CASCADE,related_name='entreprise',verbose_name='Gérant')
 
     def __str__(self):
         return self.raison_sociale

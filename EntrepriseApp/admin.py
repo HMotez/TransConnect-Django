@@ -36,7 +36,7 @@ class vehiculeInline(admin.TabularInline):
 class EntrepriseAdmin(admin.ModelAdmin):
     inlines = [vehiculeInline]
     
-    list_display = ('raison_sociale', 'matricule_fiscal', 'type_entreprise', 'utilisateur')
+    list_display = ('raison_sociale', 'matricule_fiscal', 'type_entreprise', 'utilisateur', 'adresse')
     search_fields = ('raison_sociale', 'matricule_fiscal', 'utilisateur__username')
     list_filter = ('type_entreprise',)
     list_per_page = 10
