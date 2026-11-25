@@ -1,0 +1,838 @@
+{% extends 'base.html' %}
+
+{% block title %}TransConnect · Le fret connecté{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ===== Mise en page générale de l'accueil (pleine largeur) ===== */
+    .page-home main { max-width: none; margin: 0; padding: 0; animation: none; }
+    .page-home main a:hover { text-decoration: none; }
+    .page-home main h1, .page-home main h2, .page-home main h3 { color: var(--heading); font-family: var(--font-display); letter-spacing: -.03em; }
+
+    .section { max-width: 1180px; margin: 0 auto; padding: 96px 16px; }
+    .eyebrow {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--glass-border);
+        color: var(--muted);
+        font-size: .8rem; font-weight: 600; letter-spacing: .3px;
+        box-shadow: var(--shadow);
+    }
+    .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); position: relative; }
+    .eyebrow .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping 1.8s var(--ease-out) infinite; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 56px; }
+    .section-head h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.1; margin: 16px 0 14px; }
+    .section-head p { color: var(--muted); font-size: 1.05rem; margin: 0; }
+    .grad-text {
+        background: linear-gradient(100deg, var(--accent), var(--accent-2) 35%, var(--sky) 70%, var(--accent));
+        background-size: 250% 100%;
+        -webkit-background-clip: text; background-clip: text;
+        color: transparent;
+        animation: shimmer 6s linear infinite;
+    }
+
+    /* ===== Boutons de l'accueil ===== */
+    .page-home .btn {
+        position: relative; overflow: hidden;
+        display: inline-flex; align-items: center; gap: 10px;
+        height: 52px; padding: 0 26px;
+        border-radius: 14px;
+        font-weight: 700; font-size: 1rem;
+        text-decoration: none;
+        transition: transform .25s var(--ease-spring), box-shadow .25s, background .25s, border-color .25s, color .25s;
+    }
+    .page-home .btn svg { width: 18px; height: 18px; transition: transform .3s var(--ease-spring); }
+    .page-home .btn:hover svg { transform: translateX(4px); }
+    .page-home .btn-primary {
+        background: linear-gradient(135deg, var(--accent), #fbbf24);
+        color: var(--primary);
+        box-shadow: 0 10px 28px -6px rgba(245, 158, 11, .55);
+    }
+    .page-home .btn-primary:hover { color: var(--primary); transform: translateY(-3px); box-shadow: 0 16px 34px -8px rgba(245, 158, 11, .7); }
+    .page-home .btn-ghost {
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
+        -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    }
+    .page-home .btn-ghost:hover { color: var(--text); border-color: var(--accent); transform: translateY(-3px); }
+
+    /* ======================================================
+       HERO
+       ====================================================== */
+    .hero {
+        --mx: 0; --my: 0; --sp: 0;
+        position: relative;
+        min-height: calc(100vh - 70px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        align-items: center;
+        gap: 24px;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 40px clamp(16px, 4vw, 40px) 60px;
+    }
+    .hero-copy { position: relative; z-index: 2; }
+    .hero h1 {
+        font-size: clamp(2.5rem, 5.6vw, 4.6rem);
+        line-height: 1.02;
+        margin: 22px 0 22px;
+        font-weight: 700;
+    }
+    /* Les mots montent un par un */
+    .hero h1 .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; }
+    .hero h1 .w > span { display: inline-block; animation: word-up 1s var(--ease-out) both; animation-delay: calc(var(--i) * 80ms + 150ms); }
+    .hero-lead {
+        color: var(--muted);
+        font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+        max-width: 520px;
+        margin: 0 0 32px;
+        animation: fadeUp .9s .7s var(--ease-out) both;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; animation: fadeUp .9s .85s var(--ease-out) both; }
+    .hero-meta {
+        display: flex; flex-wrap: wrap; gap: 26px;
+        margin-top: 40px;
+        animation: fadeUp .9s 1s var(--ease-out) both;
+    }
+    .hero-meta div { display: flex; flex-direction: column; }
+    .hero-meta strong { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.1; color: var(--heading); }
+    .hero-meta div > span { color: var(--muted); font-size: .85rem; }
+    .hero-meta div + div { padding-left: 26px; border-left: 1px solid var(--border); }
+
+    /* ---------- Scène 3D (CSS pur) ---------- */
+    .scene {
+        position: relative;
+        height: min(620px, 72vh);
+        perspective: 1500px;
+        perspective-origin: 50% 35%;
+        animation: scene-in 1.4s .2s var(--ease-out) both;
+    }
+    .world {
+        --s: 1;
+        position: absolute;
+        left: 50%; top: 54%;
+        width: 0; height: 0;
+        transform-style: preserve-3d;
+        transform:
+            scale3d(var(--s), var(--s), var(--s))
+            rotateX(calc(58deg - var(--my) * 7deg + var(--sp) * 12deg))
+            rotateZ(calc(36deg + var(--mx) * 14deg + var(--sp) * 40deg));
+    }
+    .world * { transform-style: preserve-3d; }
+
+    /* Sol quadrillé */
+    .floor {
+        position: absolute;
+        left: -620px; top: -620px; width: 1240px; height: 1240px;
+        background-image:
+            linear-gradient(rgba(56, 189, 248, .16) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(56, 189, 248, .16) 1px, transparent 1px);
+        background-size: 40px 40px;
+        -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 62%);
+        mask-image: radial-gradient(circle, #000 18%, transparent 62%);
+    }
+    /* Route + marquage qui défile (le camion semble avancer) */
+    .road {
+        position: absolute;
+        left: -440px; top: -78px; width: 880px; height: 156px;
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, .55) 0 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, .55) calc(100% - 3px)),
+            linear-gradient(180deg, #1c2638, #273449 50%, #1c2638);
+        border-radius: 6px;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+        box-shadow: 0 0 60px rgba(56, 189, 248, .25);
+    }
+    .lane {
+        position: absolute; left: 0; right: 0; top: calc(50% - 3px); height: 6px;
+        background: repeating-linear-gradient(90deg, #fbbf24 0 44px, transparent 44px 88px);
+        animation: lane .45s linear infinite;
+    }
+    .streak {
+        position: absolute; height: 2px; width: 120px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .8));
+        border-radius: 2px;
+        animation: streak 1.1s linear infinite;
+    }
+    .streak:nth-child(2) { top: 26px; animation-delay: -.2s; }
+    .streak:nth-child(3) { top: 52px; animation-delay: -.7s; width: 80px; }
+    .streak:nth-child(4) { top: 104px; animation-delay: -.45s; }
+    .streak:nth-child(5) { top: 130px; animation-delay: -.9s; width: 90px; }
+
+    /* Point de départ / arrivée : anneaux qui pulsent + faisceau lumineux */
+    .ring {
+        position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px;
+        border-radius: 50%;
+        border: 2px solid var(--accent);
+        animation: ring 2.4s var(--ease-out) infinite;
+    }
+    .ring.r1 { left: -300px; top: -150px; }
+    .ring.r2 { left: 320px; top: 150px; border-color: var(--sky); animation-delay: -1.2s; }
+    .beacon {
+        position: absolute; width: 4px; height: 170px;
+        transform-origin: bottom; transform: rotateX(-90deg);
+        background: linear-gradient(0deg, var(--accent), transparent);
+        border-radius: 4px;
+        filter: drop-shadow(0 0 8px var(--accent));
+        animation: beacon 2.4s ease-in-out infinite;
+    }
+    .beacon.b1 { left: -302px; top: -320px; }
+    .beacon.b2 { left: 318px; top: -20px; background: linear-gradient(0deg, var(--sky), transparent); filter: drop-shadow(0 0 8px var(--sky)); animation-delay: -1.2s; }
+
+    /* Boîte 3D générique : --w (x) / --d (y) / --h (hauteur) / --z (altitude) */
+    .box {
+        position: absolute;
+        left: var(--x); top: var(--y);
+        width: var(--w); height: var(--d);
+        transform: translateZ(var(--z, 0px));
+    }
+    .box > .f { position: absolute; backface-visibility: visible; }
+    .box > .t  { left: 0; top: 0; width: var(--w); height: var(--d); transform: translateZ(var(--h)); }
+    .box > .fr { left: 0; width: var(--w); height: var(--h); top: calc(var(--d) - var(--h)); transform-origin: bottom; transform: rotateX(-90deg); }
+    .box > .bk { left: 0; top: 0; width: var(--w); height: var(--h); transform-origin: top; transform: rotateX(90deg); }
+    .box > .rt { top: 0; height: var(--d); width: var(--h); left: calc(var(--w) - var(--h)); transform-origin: right; transform: rotateY(90deg); }
+    .box > .lf { top: 0; left: 0; height: var(--d); width: var(--h); transform-origin: left; transform: rotateY(-90deg); }
+
+    /* Camion */
+    .truck { position: absolute; left: -140px; top: -40px; animation: bob .5s ease-in-out infinite alternate; }
+    .truck-shadow {
+        position: absolute; left: -16px; top: -6px; width: 300px; height: 100px;
+        background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent);
+        filter: blur(6px);
+    }
+    .beam {
+        position: absolute; left: 262px; top: 6px; width: 190px; height: 72px;
+        background: linear-gradient(90deg, rgba(253, 230, 138, .55), transparent);
+        clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 78%);
+        transform: translateZ(1px);
+        animation: flicker 3s ease-in-out infinite;
+    }
+    .chassis > .f { background: #111827; }
+    .cargo > .t  { background: repeating-linear-gradient(90deg, #fcd34d 0 18px, #fbbf24 18px 20px); }
+    .cargo > .fr {
+        background: linear-gradient(180deg, #fbbf24, #f59e0b 60%, #d97706);
+        display: flex; align-items: center; justify-content: center;
+        color: #1e3a5f; font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -.5px;
+        box-shadow: inset 0 -10px 0 rgba(30, 58, 95, .85), inset 0 0 0 2px rgba(255, 255, 255, .35);
+    }
+    .cargo > .fr b { color: #fff; }
+    .cargo > .rt, .cargo > .lf, .cargo > .bk { background: #d97706; }
+    .cab > .t  { background: #2c5282; }
+    .cab > .fr {
+        background: linear-gradient(180deg, #2c5282, #1e3a5f);
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12);
+    }
+    .cab > .fr::before { /* vitre latérale */
+        content: ""; position: absolute; left: 26px; right: 6px; top: 8px; height: 26px;
+        border-radius: 4px 10px 4px 4px;
+        background: linear-gradient(135deg, #bae6fd, #38bdf8 60%, #0369a1);
+    }
+    .cab > .rt { background: #1e3a5f; }
+    .cab > .rt::before { /* pare-brise */
+        content: ""; position: absolute; left: 6px; width: 30px; top: 6px; bottom: 6px;
+        border-radius: 4px;
+        background: linear-gradient(180deg, #e0f2fe, #38bdf8 50%, #0c4a6e);
+    }
+    .cab > .rt::after { /* phares */
+        content: ""; position: absolute; left: 54px; width: 9px; top: 6px; bottom: 6px;
+        background: linear-gradient(180deg, #fef3c7 0 12px, transparent 12px calc(100% - 12px), #fef3c7 calc(100% - 12px));
+        filter: drop-shadow(0 0 6px #fde68a);
+    }
+    .cab > .bk, .cab > .lf { background: #1a3354; }
+    .wheel {
+        position: absolute; width: 30px; height: 30px;
+        left: calc(var(--cx) - 15px); top: 51px;
+        transform-origin: bottom; transform: rotateX(-90deg);
+        border-radius: 50%;
+        background: radial-gradient(circle, #cbd5e1 0 22%, #0b1220 24% 100%);
+        box-shadow: 0 0 0 2px #0b1220;
+    }
+    .wheel::after {
+        content: ""; position: absolute; inset: 5px;
+        border-radius: 50%;
+        border: 2px dashed #64748b;
+        animation: spin .35s linear infinite;
+    }
+
+    /* Colis qui flottent au dépôt */
+    .float { position: absolute; left: 0; top: 0; animation: float-z 3.2s ease-in-out infinite; }
+    .float.f2 { animation-delay: -1.1s; animation-duration: 3.8s; }
+    .float.f3 { animation-delay: -2.2s; animation-duration: 3.5s; }
+    .parcel > .f { background: #c8925a; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+    .parcel > .t { background: linear-gradient(90deg, #dcae78 0 42%, #a16c3a 42% 58%, #dcae78 58%); }
+    .parcel > .fr { background: linear-gradient(90deg, #c8925a 0 42%, #a16c3a 42% 58%, #c8925a 58%); }
+    .parcel > .rt { background: #b17f4b; }
+
+    /* Cartes flottantes au-dessus de la scène (parallaxe souris) */
+    .chip {
+        position: absolute; z-index: 3;
+        transform: translate3d(calc(var(--mx) * var(--px, -18px)), calc(var(--my) * var(--py, -12px)), 0);
+    }
+    .chip-inner {
+        display: flex; align-items: center; gap: 12px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: var(--glass);
+        -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-lg);
+        font-size: .85rem;
+        white-space: nowrap;
+        animation: chip-in .9s var(--ease-spring) both, float-y 5s ease-in-out infinite;
+    }
+    .chip-inner b { display: block; font-family: var(--font-display); font-size: 1rem; color: var(--heading); }
+    .chip-inner small { color: var(--muted); }
+    .chip-ico {
+        width: 36px; height: 36px; border-radius: 11px;
+        display: grid; place-items: center;
+        background: rgba(245, 158, 11, .15); color: var(--accent);
+    }
+    .chip-ico svg { width: 18px; height: 18px; }
+    .chip.c1 { top: 8%; left: 2%; --px: 22px; --py: 16px; }
+    .chip.c1 .chip-inner { animation-delay: 1s, 0s; }
+    .chip.c2 { top: 30%; right: 0; --px: -26px; --py: -10px; }
+    .chip.c2 .chip-inner { animation-delay: 1.2s, -1.6s; }
+    .chip.c2 .chip-ico { background: rgba(22, 163, 74, .15); color: var(--success); }
+    .chip.c3 { bottom: 9%; left: 12%; --px: 16px; --py: -18px; }
+    .chip.c3 .chip-inner { animation-delay: 1.4s, -3s; }
+    .chip.c3 .chip-ico { background: rgba(56, 189, 248, .15); color: var(--sky); }
+
+    .scroll-hint {
+        position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+        width: 26px; height: 42px; border-radius: 14px;
+        border: 2px solid var(--border);
+        animation: fadeUp 1s 1.6s both;
+    }
+    .scroll-hint::after {
+        content: ""; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px;
+        border-radius: 2px; background: var(--accent);
+        animation: wheel-hint 1.6s ease-in-out infinite;
+    }
+
+    /* ======================================================
+       CHIFFRES CLÉS
+       ====================================================== */
+    .stats { padding-top: 30px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    .stat {
+        position: relative;
+        height: 100%;
+        padding: 26px 24px;
+        border-radius: 20px;
+        background: var(--card);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        will-change: transform;
+    }
+    .stat::before { /* halo qui suit la souris */
+        content: ""; position: absolute; inset: 0;
+        background: radial-gradient(400px circle at var(--gx, 50%) var(--gy, 0%), rgba(245, 158, 11, .14), transparent 45%);
+        opacity: 0; transition: opacity .3s;
+    }
+    .stat:hover::before { opacity: 1; }
+    .stat-ico {
+        width: 46px; height: 46px; border-radius: 14px;
+        display: grid; place-items: center;
+        background: linear-gradient(135deg, var(--primary), var(--primary-2));
+        color: #fff;
+        margin-bottom: 18px;
+        box-shadow: 0 8px 18px -6px rgba(30, 58, 95, .6);
+    }
+    .stat-ico svg { width: 22px; height: 22px; }
+    .stat-num { font-family: var(--font-display); font-size: 2.6rem; font-weight: 700; line-height: 1; color: var(--heading); letter-spacing: -.03em; }
+    .stat-label { font-weight: 700; margin-top: 8px; }
+    .stat-sub { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+
+    /* ======================================================
+       MODULES (cartes 3D avec reflet)
+       ====================================================== */
+    .modules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+    .module {
+        position: relative;
+        display: flex; flex-direction: column;
+        height: 100%;
+        padding: 30px 26px 26px;
+        border-radius: 24px;
+        background: var(--card);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-lg);
+        color: var(--text);
+        text-decoration: none;
+        transform-style: preserve-3d;
+        will-change: transform;
+    }
+    .page-home main a.module:hover { color: var(--text); }
+    .module::before { /* bordure dégradée qui s'allume */
+        content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px;
+        background: linear-gradient(140deg, var(--accent), transparent 40%, transparent 60%, var(--sky));
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        opacity: 0; transition: opacity .35s;
+    }
+    .module::after { /* reflet lumineux */
+        content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+        background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .28), transparent 50%);
+        opacity: 0; transition: opacity .35s; mix-blend-mode: overlay;
+    }
+    .module:hover::before, .module:hover::after { opacity: 1; }
+    .module-num { position: absolute; top: 22px; right: 24px; font-family: var(--font-display); font-weight: 700; color: var(--border); font-size: 1.6rem; transform: translateZ(20px); }
+    .module-ico {
+        width: 58px; height: 58px; border-radius: 18px;
+        display: grid; place-items: center;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: var(--primary);
+        box-shadow: 0 14px 28px -10px rgba(245, 158, 11, .7);
+        transform: translateZ(50px);
+        transition: transform .5s var(--ease-spring);
+        margin-bottom: 22px;
+    }
+    .module:hover .module-ico { transform: translateZ(70px) rotate(-8deg) scale(1.06); }
+    .module-ico svg { width: 26px; height: 26px; }
+    .module h3 { font-size: 1.3rem; margin: 0 0 8px; transform: translateZ(30px); }
+    .module p { color: var(--muted); font-size: .93rem; margin: 0 0 22px; flex: 1; transform: translateZ(20px); }
+    .module-foot { display: flex; align-items: center; justify-content: space-between; transform: translateZ(30px); }
+    .pill { padding: 4px 11px; border-radius: 999px; background: var(--nav-bg); font-size: .78rem; font-weight: 700; color: var(--muted); }
+    .module-go { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .9rem; color: var(--accent); }
+    .module-go svg { width: 16px; height: 16px; transition: transform .3s var(--ease-spring); }
+    .module:hover .module-go svg { transform: translateX(5px); }
+
+    /* ======================================================
+       ÉTAPES
+       ====================================================== */
+    .steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+    .steps-line {
+        position: absolute; top: 34px; left: 16%; right: 16%; height: 2px;
+        background: var(--border); overflow: hidden;
+    }
+    .steps-line::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(90deg, var(--accent), var(--sky));
+        transform: scaleX(0); transform-origin: left;
+        transition: transform 1.6s .3s var(--ease-out);
+    }
+    .steps-line.in::after { transform: scaleX(1); }
+    .step { text-align: center; position: relative; }
+    .step-badge {
+        position: relative; z-index: 1;
+        width: 68px; height: 68px; margin: 0 auto 22px;
+        perspective: 400px;
+    }
+    .step-badge span {
+        display: grid; place-items: center;
+        width: 100%; height: 100%; border-radius: 22px;
+        background: var(--surface);
+        border: 2px solid var(--accent);
+        font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--accent);
+        box-shadow: 0 12px 26px -10px rgba(245, 158, 11, .6);
+        transition: transform .8s var(--ease-spring), background .4s, color .4s;
+    }
+    .step:hover .step-badge span { transform: rotateY(180deg) rotateX(10deg); background: var(--accent); color: var(--primary); }
+    .step h3 { font-size: 1.2rem; margin: 0 0 8px; }
+    .step p { color: var(--muted); margin: 0 auto; max-width: 300px; font-size: .95rem; }
+
+    /* ======================================================
+       DERNIÈRES EXPÉDITIONS
+       ====================================================== */
+    .feed-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
+    .feed-head h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); margin: 12px 0 0; }
+    .marquee {
+        overflow: hidden;
+        padding: 14px 0 24px;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    }
+    .marquee-track { display: flex; gap: 18px; width: max-content; animation: marquee 45s linear infinite; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    .route-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+    .route-card {
+        display: block;
+        width: 290px;
+        padding: 20px 22px;
+        border-radius: 20px;
+        background: var(--card);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
+        color: var(--text);
+        text-decoration: none;
+        transition: transform .35s var(--ease-spring), box-shadow .35s, border-color .35s;
+    }
+    .route-grid .route-card { width: auto; }
+    .page-home main a.route-card:hover { color: var(--text); transform: translateY(-6px) rotateX(4deg); border-color: var(--accent); box-shadow: var(--shadow-lg); }
+    .rc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .rc-ref { font-family: ui-monospace, "Cascadia Code", monospace; font-size: .8rem; color: var(--muted); font-weight: 600; }
+    .badge { padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+    .s-publiee   { background: rgba(59, 130, 246, .15); color: #3b82f6; }
+    .s-attribuee { background: rgba(139, 92, 246, .15); color: #8b5cf6; }
+    .s-en_cours  { background: rgba(245, 158, 11, .18); color: #d97706; }
+    .s-livree    { background: rgba(22, 163, 74, .15); color: #16a34a; }
+    .s-annulee   { background: rgba(220, 38, 38, .15); color: #dc2626; }
+    .rc-route { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; }
+    .rc-route > span:first-child, .rc-route > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+    .rc-line { position: relative; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--border) 0 6px, transparent 6px 11px); }
+    .rc-line i {
+        position: absolute; top: -4px; left: 0; width: 10px; height: 10px; border-radius: 50%;
+        background: var(--accent); box-shadow: 0 0 0 4px rgba(245, 158, 11, .25);
+        animation: travel 2.8s ease-in-out infinite;
+    }
+    .rc-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem; }
+    .empty {
+        text-align: center; padding: 50px 20px; border-radius: 24px;
+        border: 2px dashed var(--border); color: var(--muted);
+    }
+
+    /* ======================================================
+       APPEL À L'ACTION FINAL
+       ====================================================== */
+    .cta {
+        position: relative;
+        overflow: hidden;
+        border-radius: 32px;
+        padding: clamp(40px, 7vw, 80px) clamp(24px, 6vw, 70px);
+        background: linear-gradient(135deg, #0f2440, #1e3a5f 55%, #2c5282);
+        color: #fff;
+        box-shadow: 0 40px 80px -30px rgba(15, 36, 64, .7);
+    }
+    .cta::before { /* lueur tournante */
+        content: ""; position: absolute; width: 700px; height: 700px; right: -220px; top: -260px;
+        background: conic-gradient(from 0deg, transparent, rgba(245, 158, 11, .45), transparent 40%, rgba(56, 189, 248, .35), transparent 75%);
+        filter: blur(50px);
+        animation: spin 14s linear infinite;
+    }
+    .cta-copy { position: relative; z-index: 1; max-width: 560px; }
+    .page-home main .cta h2 { color: #fff; font-size: clamp(1.9rem, 4vw, 2.9rem); line-height: 1.08; margin: 0 0 16px; }
+    .cta p { color: #cbd5e1; font-size: 1.06rem; margin: 0 0 30px; }
+    .cta .btn-ghost { background: rgba(255, 255, 255, .08); color: #fff; border-color: rgba(255, 255, 255, .2); }
+    .page-home main .cta .btn-ghost:hover { color: #fff; border-color: var(--accent); }
+    .cta-cubes { position: absolute; right: clamp(20px, 10vw, 140px); top: 50%; transform: translateY(-50%); perspective: 800px; width: 220px; height: 220px; }
+    .cta-cubes .cube { position: absolute; }
+    .cta-cubes .cube i { border-color: rgba(251, 191, 36, .9); background: rgba(245, 158, 11, .12); border-radius: 8px; }
+    .cta-cubes .cube:nth-child(1) { --size: 110px; left: 40px; top: 50px; animation-duration: 16s; }
+    .cta-cubes .cube:nth-child(2) { --size: 46px; left: 0; top: 0; animation-duration: 9s; animation-direction: reverse; }
+    .cta-cubes .cube:nth-child(3) { --size: 34px; left: 175px; top: 170px; animation-duration: 7s; }
+    .cta-cubes .cube:nth-child(3) i { border-color: rgba(56, 189, 248, .9); background: rgba(56, 189, 248, .12); }
+
+    /* ===== Animations propres à l'accueil ===== */
+    @keyframes word-up { from { transform: translateY(110%) rotate(6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes shimmer { to { background-position: -250% 0; } }
+    @keyframes ping { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(3); opacity: 0; } }
+    @keyframes scene-in { from { opacity: 0; transform: translateY(40px) scale(.9); } to { opacity: 1; transform: none; } }
+    @keyframes lane { to { background-position: -88px 0; } }
+    @keyframes streak { from { transform: translateX(900px); opacity: 0; } 15% { opacity: 1; } to { transform: translateX(-200px); opacity: 0; } }
+    @keyframes ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+    @keyframes beacon { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+    @keyframes bob { from { transform: translateZ(0); } to { transform: translateZ(2px); } }
+    @keyframes flicker { 0%, 100% { opacity: .9; } 50% { opacity: .65; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes float-z { 0%, 100% { transform: translateZ(0) rotateZ(0deg); } 50% { transform: translateZ(26px) rotateZ(12deg); } }
+    @keyframes float-y { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+    @keyframes chip-in { from { opacity: 0; transform: translateY(20px) scale(.85); } to { opacity: 1; transform: none; } }
+    @keyframes wheel-hint { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(14px); opacity: 0; } 100% { opacity: 0; } }
+    @keyframes marquee { to { transform: translateX(calc(-50% - 9px)); } }
+    @keyframes travel { 0% { left: 0; } 50% { left: calc(100% - 10px); } 100% { left: 0; } }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1020px) {
+        .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 30px; text-align: center; }
+        .hero-lead { margin-left: auto; margin-right: auto; }
+        .hero-ctas, .hero-meta { justify-content: center; }
+        .scene { height: 460px; }
+        .world { --s: .78; }
+        .scroll-hint { display: none; }
+        .stat-grid, .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .cta-cubes { opacity: .35; }
+    }
+    @media (max-width: 640px) {
+        .section { padding: 64px 16px; }
+        .scene { height: 340px; }
+        .world { --s: .5; }
+        .chip.c1 { left: 0; top: 2%; }
+        .chip.c2 { display: none; }
+        .chip.c3 { left: auto; right: 0; bottom: 2%; }
+        .hero-meta div + div { padding-left: 0; border-left: none; }
+        .stat-grid, .modules, .steps { grid-template-columns: 1fr; }
+        .steps-line { display: none; }
+        .cta-cubes { display: none; }
+        .route-card { width: 250px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ================= HERO ================= -->
+<section class="hero" id="hero">
+    <div class="hero-copy">
+        <span class="eyebrow"><span class="dot"></span>Plateforme de fret B2B · Tunisie</span>
+        <h1>
+            <span class="w"><span style="--i:0">Chaque</span></span>
+            <span class="w"><span style="--i:1">expédition</span></span>
+            <span class="w"><span style="--i:2">trouve</span></span>
+            <span class="w"><span style="--i:3">son</span></span>
+            <span class="w"><span style="--i:4" class="grad-text">transporteur.</span></span>
+        </h1>
+        <p class="hero-lead">
+            TransConnect relie les chargeurs qui publient leurs expéditions aux transporteurs qui proposent
+            leurs offres : véhicules, délais et prix réunis au même endroit.
+        </p>
+        <div class="hero-ctas">
+            <a class="btn btn-primary" href="{% url 'expeditions:ajouter' %}">
+                Publier une expédition
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="{% url 'offres:liste' %}">Explorer les offres</a>
+        </div>
+        <div class="hero-meta">
+            <div><strong data-count="{{ nb_publiees }}">{{ nb_publiees }}</strong><span>expéditions ouvertes</span></div>
+            <div><strong data-count="{{ nb_disponibles }}">{{ nb_disponibles }}</strong><span>véhicules disponibles</span></div>
+            <div><strong><span data-count="{{ tonnage|stringformat:'.1f' }}" data-decimals="1">{{ tonnage|stringformat:'.1f' }}</span> t</strong><span>de fret publié</span></div>
+        </div>
+    </div>
+
+    <div class="scene" aria-hidden="true">
+        <div class="world">
+            <div class="floor"></div>
+            <div class="road">
+                <div class="lane"></div>
+                <i class="streak"></i><i class="streak"></i><i class="streak"></i><i class="streak"></i><i class="streak"></i>
+            </div>
+            <div class="ring r1"></div><div class="ring r2"></div>
+            <div class="beacon b1"></div><div class="beacon b2"></div>
+
+            <!-- Colis en attente au dépôt -->
+            <div class="float"><div class="box parcel" style="--x:-330px;--y:-205px;--w:34px;--d:34px;--h:34px;--z:4px"><div class="f t"></div><div class="f fr"></div><div class="f rt"></div><div class="f bk"></div><div class="f lf"></div></div></div>
+            <div class="float f2"><div class="box parcel" style="--x:-262px;--y:-180px;--w:26px;--d:26px;--h:26px;--z:4px"><div class="f t"></div><div class="f fr"></div><div class="f rt"></div><div class="f bk"></div><div class="f lf"></div></div></div>
+            <div class="float f3"><div class="box parcel" style="--x:300px;--y:110px;--w:30px;--d:30px;--h:30px;--z:4px"><div class="f t"></div><div class="f fr"></div><div class="f rt"></div><div class="f bk"></div><div class="f lf"></div></div></div>
+
+            <!-- Camion -->
+            <div class="truck">
+                <div class="truck-shadow"></div>
+                <div class="beam"></div>
+                <div class="box chassis" style="--x:-4px;--y:8px;--w:272px;--d:64px;--h:10px;--z:12px"><div class="f t"></div><div class="f fr"></div><div class="f rt"></div><div class="f bk"></div><div class="f lf"></div></div>
+                <div class="box cargo" style="--x:0px;--y:0px;--w:190px;--d:80px;--h:92px;--z:20px"><div class="f t"></div><div class="f fr">Trans<b>Connect</b></div><div class="f rt"></div><div class="f bk"></div><div class="f lf"></div></div>
+                <div class="box cab" style="--x:196px;--y:4px;--w:66px;--d:72px;--h:76px;--z:20px"><div class="f t"></div><div class="f fr"></div><div class="f rt"></div><div class="f bk"></div><div class="f lf"></div></div>
+                <div class="wheel" style="--cx:34px"></div>
+                <div class="wheel" style="--cx:72px"></div>
+                <div class="wheel" style="--cx:150px"></div>
+                <div class="wheel" style="--cx:232px"></div>
+            </div>
+        </div>
+
+        <div class="chip c1"><div class="chip-inner">
+            <span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <span>{% with e=dernieres.0 %}{% if e %}<b>{{ e.ville_depart }} → {{ e.ville_arrivee }}</b><small>{{ e.reference }} · {{ e.poids_kg|floatformat:0 }} kg</small>{% else %}<b>Tunis → Sfax</b><small>Votre prochaine expédition</small>{% endif %}{% endwith %}</span>
+        </div></div>
+        <div class="chip c2"><div class="chip-inner">
+            <span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+            <span><b>{{ nb_acceptees }} offre{{ nb_acceptees|pluralize }} acceptée{{ nb_acceptees|pluralize }}</b><small>sur {{ nb_offres }} proposée{{ nb_offres|pluralize }}</small></span>
+        </div></div>
+        <div class="chip c3"><div class="chip-inner">
+            <span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+            <span><b>{{ nb_vehicules }} véhicule{{ nb_vehicules|pluralize }}</b><small>{{ nb_transporteurs }} transporteur{{ nb_transporteurs|pluralize }} inscrit{{ nb_transporteurs|pluralize }}</small></span>
+        </div></div>
+    </div>
+
+    <a class="scroll-hint" href="#chiffres" aria-label="Descendre vers les chiffres clés"></a>
+</section>
+
+<!-- ================= CHIFFRES CLÉS ================= -->
+<section class="section stats" id="chiffres">
+    <div class="stat-grid">
+        <div data-reveal style="--d:0s"><article class="stat" data-tilt="8">
+            <div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+            <div class="stat-num" data-count="{{ nb_entreprises }}">{{ nb_entreprises }}</div>
+            <div class="stat-label">Entreprises</div>
+            <div class="stat-sub">{{ nb_chargeurs }} chargeur{{ nb_chargeurs|pluralize }} · {{ nb_transporteurs }} transporteur{{ nb_transporteurs|pluralize }}</div>
+        </article></div>
+        <div data-reveal style="--d:.08s"><article class="stat" data-tilt="8">
+            <div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+            <div class="stat-num" data-count="{{ nb_expeditions }}">{{ nb_expeditions }}</div>
+            <div class="stat-label">Expéditions</div>
+            <div class="stat-sub">{{ nb_publiees }} ouverte{{ nb_publiees|pluralize }} aux offres</div>
+        </article></div>
+        <div data-reveal style="--d:.16s"><article class="stat" data-tilt="8">
+            <div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+            <div class="stat-num" data-count="{{ nb_vehicules }}">{{ nb_vehicules }}</div>
+            <div class="stat-label">Véhicules</div>
+            <div class="stat-sub">{{ nb_disponibles }} disponible{{ nb_disponibles|pluralize }} maintenant</div>
+        </article></div>
+        <div data-reveal style="--d:.24s"><article class="stat" data-tilt="8">
+            <div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div>
+            <div class="stat-num" data-count="{{ nb_offres }}">{{ nb_offres }}</div>
+            <div class="stat-label">Offres</div>
+            <div class="stat-sub">{{ nb_acceptees }} acceptée{{ nb_acceptees|pluralize }}</div>
+        </article></div>
+    </div>
+</section>
+
+<!-- ================= MODULES ================= -->
+<section class="section" id="modules">
+    <div class="section-head" data-reveal>
+        <span class="eyebrow">Modules</span>
+        <h2>Tout le cycle du fret, <span class="grad-text">en quatre espaces</span></h2>
+        <p>De l'inscription de l'entreprise jusqu'à l'acceptation de l'offre, chaque étape a sa place.</p>
+    </div>
+    <div class="modules">
+        <div data-reveal style="--d:0s"><a class="module" data-tilt="12" href="{% url 'entreprises:liste' %}">
+            <span class="module-num">01</span>
+            <span class="module-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
+            <h3>Entreprises</h3>
+            <p>Chargeurs et transporteurs, identifiés par leur matricule fiscal.</p>
+            <span class="module-foot"><span class="pill">{{ nb_entreprises }}</span><span class="module-go">Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></span>
+        </a></div>
+        <div data-reveal style="--d:.08s"><a class="module" data-tilt="12" href="{% url 'expeditions:Liste' %}">
+            <span class="module-num">02</span>
+            <span class="module-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+            <h3>Expéditions</h3>
+            <p>Trajet, poids et date souhaitée, publiés par les chargeurs.</p>
+            <span class="module-foot"><span class="pill">{{ nb_expeditions }}</span><span class="module-go">Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></span>
+        </a></div>
+        <div data-reveal style="--d:.16s"><a class="module" data-tilt="12" href="{% url 'Vehicules:liste' %}">
+            <span class="module-num">03</span>
+            <span class="module-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+            <h3>Véhicules</h3>
+            <p>La flotte des transporteurs : type, capacité et disponibilité.</p>
+            <span class="module-foot"><span class="pill">{{ nb_vehicules }}</span><span class="module-go">Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></span>
+        </a></div>
+        <div data-reveal style="--d:.24s"><a class="module" data-tilt="12" href="{% url 'offres:liste' %}">
+            <span class="module-num">04</span>
+            <span class="module-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+            <h3>Offres</h3>
+            <p>Prix et délai proposés par les transporteurs sur chaque expédition.</p>
+            <span class="module-foot"><span class="pill">{{ nb_offres }}</span><span class="module-go">Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></span>
+        </a></div>
+    </div>
+</section>
+
+<!-- ================= ÉTAPES ================= -->
+<section class="section" id="etapes">
+    <div class="section-head" data-reveal>
+        <span class="eyebrow">Comment ça marche</span>
+        <h2>Trois étapes, <span class="grad-text">zéro appel</span></h2>
+        <p>Le chargeur publie, les transporteurs proposent, une seule offre est retenue.</p>
+    </div>
+    <div class="steps">
+        <div class="steps-line" data-reveal></div>
+        <div class="step" data-reveal style="--d:0s">
+            <div class="step-badge"><span>1</span></div>
+            <h3>Le chargeur publie</h3>
+            <p>Il décrit son expédition : villes de départ et d'arrivée, poids, date souhaitée.</p>
+        </div>
+        <div class="step" data-reveal style="--d:.15s">
+            <div class="step-badge"><span>2</span></div>
+            <h3>Les transporteurs proposent</h3>
+            <p>Chacun choisit un véhicule disponible et adapté au poids, puis fixe son prix et son délai.</p>
+        </div>
+        <div class="step" data-reveal style="--d:.3s">
+            <div class="step-badge"><span>3</span></div>
+            <h3>Une offre est acceptée</h3>
+            <p>L'expédition passe à « attribuée » et les autres offres sont automatiquement refusées.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ================= DERNIÈRES EXPÉDITIONS ================= -->
+<section class="section" id="dernieres">
+    <div class="feed-head" data-reveal>
+        <div>
+            <span class="eyebrow"><span class="dot"></span>En direct</span>
+            <h2>Dernières expéditions</h2>
+        </div>
+        <a class="btn btn-ghost" href="{% url 'expeditions:Liste' %}">
+            Voir toutes les expéditions
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+    </div>
+
+    {% if dernieres|length >= 4 %}
+        <div class="marquee" data-reveal>
+            <div class="marquee-track">
+                {% for passage in "12" %}
+                    {% for e in dernieres %}
+                    <a class="route-card" href="{% url 'expeditions:detail' e.reference %}"{% if forloop.parentloop.counter == 2 %} aria-hidden="true" tabindex="-1"{% endif %}>
+                        <div class="rc-top"><span class="rc-ref">{{ e.reference }}</span><span class="badge s-{{ e.statut }}">{{ e.get_statut_display }}</span></div>
+                        <div class="rc-route"><span title="{{ e.ville_depart }}">{{ e.ville_depart }}</span><span class="rc-line"><i style="animation-delay:-{{ forloop.counter }}00ms"></i></span><span title="{{ e.ville_arrivee }}">{{ e.ville_arrivee }}</span></div>
+                        <div class="rc-meta"><span>{{ e.poids_kg|floatformat:0 }} kg</span><span>{{ e.date_souhaitee|date:"d/m/Y" }}</span></div>
+                    </a>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+    {% elif dernieres %}
+        <div class="route-grid">
+            {% for e in dernieres %}
+            <a class="route-card" data-reveal style="--d:.{{ forloop.counter }}s" href="{% url 'expeditions:detail' e.reference %}">
+                <div class="rc-top"><span class="rc-ref">{{ e.reference }}</span><span class="badge s-{{ e.statut }}">{{ e.get_statut_display }}</span></div>
+                <div class="rc-route"><span title="{{ e.ville_depart }}">{{ e.ville_depart }}</span><span class="rc-line"><i></i></span><span title="{{ e.ville_arrivee }}">{{ e.ville_arrivee }}</span></div>
+                <div class="rc-meta"><span>{{ e.poids_kg|floatformat:0 }} kg</span><span>{{ e.date_souhaitee|date:"d/m/Y" }}</span></div>
+            </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty" data-reveal>Aucune expédition pour le moment. Publiez la première !</div>
+    {% endif %}
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="section">
+    <div class="cta" data-reveal>
+        <div class="cta-cubes" aria-hidden="true">
+            <span class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="cta-copy">
+            <h2>Une marchandise à déplacer ?</h2>
+            <p>Publiez votre expédition en moins d'une minute et laissez les transporteurs venir à vous.</p>
+            <div class="hero-ctas" style="animation:none">
+                <a class="btn btn-primary" href="{% url 'expeditions:ajouter' %}">
+                    Publier une expédition
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+                <a class="btn btn-ghost" href="{% url 'entreprises:ajouter' %}">Inscrire mon entreprise</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ===== Scène 3D : suit la souris (avec inertie) et tourne au scroll =====
+    (function () {
+        var hero = document.getElementById('hero');
+        if (!hero || reduceMotion) return;
+        var tx = 0, ty = 0, x = 0, y = 0, running = false, t0 = performance.now();
+
+        hero.addEventListener('pointermove', function (e) {
+            var r = hero.getBoundingClientRect();
+            tx = ((e.clientX - r.left) / r.width - .5) * 2;
+            ty = ((e.clientY - r.top) / r.height - .5) * 2;
+        });
+        hero.addEventListener('pointerleave', function () { tx = 0; ty = 0; });
+
+        function loop(now) {
+            if (!running) return;
+            var idle = Math.sin((now - t0) / 2800) * .3;      // léger balancement au repos
+            x += (tx + idle - x) * .06;
+            y += (ty - y) * .06;
+            var r = hero.getBoundingClientRect();
+            var sp = Math.min(Math.max(-r.top / r.height, 0), 1); // progression du scroll dans le hero
+            hero.style.setProperty('--mx', x.toFixed(3));
+            hero.style.setProperty('--my', y.toFixed(3));
+            hero.style.setProperty('--sp', sp.toFixed(3));
+            requestAnimationFrame(loop);
+        }
+        // N'anime que si le hero est visible (économise la batterie)
+        new IntersectionObserver(function (entries) {
+            var visible = entries[0].isIntersecting;
+            if (visible && !running) { running = true; requestAnimationFrame(loop); }
+            if (!visible) running = false;
+        }).observe(hero);
+    })();
+</script>
+{% endblock %}

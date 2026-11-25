@@ -16,9 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
-from .views import homePage, homePageWithName
+from .views import accueil, homePageWithName
 urlpatterns = [
-    path("", homePage),
+    path("", accueil, name="accueil"),
     path("home/<str:name>/", homePageWithName),
     path('admin/', admin.site.urls),
     path("expeditions/", include("ExpeditionApp.urls")),

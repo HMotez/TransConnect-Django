@@ -49,6 +49,16 @@
   5. `MinValueValidator` sur `prix` (> 0) et `delai_jours` (>= 1) ; `clean()` couvre les règles 1, 2, 3, 4, 6, 7 (table `CAPACITE_MAX_KG` par type de véhicule) ; `save()` applique la cascade de la règle 5 dans une transaction (expédition → `attribuee`, autres offres `proposee` → `refusee`)
 - Vérification : script exécuté dans le shell Django (transaction annulée) — chaque contrainte et chaque règle 1 à 7 lève bien l'erreur attendue, la cascade fonctionne
 
-
-
-
+## Entrée 2026-11-01
+- Outil IA utilisé : assistant IA
+- Prompt : Compléter l'app Expedition avec le CRUD complet (formulaire, création, modification, suppression) et un template de base
+- Sortie obtenue (résumé) : `ExpeditionForm` (ModelForm), `ExpeditionCreateView` / `UpdateView` / `DeleteView`, URLs `ajouter/`, `<reference>/modifier/`, `<reference>/supprimer/`, `base.html` avec navigation et messages, templates `form.html` et `confirm_delete.html`, tests du CRUD
+- Écarts identifiés :
+  1. Le dossier `templates/Expeditions` ne correspondait pas au chemin `expeditions/...` utilisé par les vues (fonctionne sous Windows, `TemplateDoesNotExist` sous Linux)
+  2. Les templates liste et détail n'avaient pas de structure commune
+- Correction apportée et justification :
+  1. Dossier renommé en `templates/expeditions`
+  2. `base.html` + `{% extends %}` dans tous les templates
+  3. `reference` exclue du formulaire (générée dans `save()`), `statut` exclu (géré par la cascade des offres, règle 5), liste des entreprises limitée au type `chargeur`
+  4. URL `ajouter/` placée avant `<str:reference>/` pour ne pas être interprétée comme une référence
+- Vérification : `manage.py check` sans erreur, 6 tests (`ExpeditionApp/tests.py`) passent : création, refus transporteur, refus poids nul, modification, suppression, affichage des pages
