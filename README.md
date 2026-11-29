@@ -10,8 +10,6 @@ Shippers publish what they need to move. Carriers answer with an offer: a vehicl
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![uv](https://img.shields.io/badge/uv-package%20manager-DE5FE9)
 
-> Built for the **Python Framework for the Web** module at **ESPRIT** (class 3IA4, 2026–2027).
-> The interface is in French, because the app targets Tunisian companies.
 
 ![TransConnect home page](docs/screenshots/01-home.png)
 
