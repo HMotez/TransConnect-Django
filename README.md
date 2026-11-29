@@ -1,5 +1,21 @@
 # TransConnect
 
+## My first academic experience with Django
+
+TransConnect is the first real project I built with Django, and the first time a school project felt like an actual product instead of an exercise.
+
+**Starting from the data.** The first workshop gave us a class diagram and a list of constraints. Turning it into models taught me that the model is the heart of a Django app: if a rule lives in `clean()` and `save()` calls `full_clean()`, it protects the data whether it arrives from a form, the admin or the shell. The first exercise was a "bug hunt" on a broken `Offre` model: a price stored as text, a delay that could be negative, a creation date that changed on every save. Finding these taught me to read a model as carefully as any other code.
+
+**Discovering how much Django gives for free.** The admin surprised me most. With a few lines I had search, filters, inline editing and custom actions. Building the integrity dashboard showed me that the admin is also a place to check the health of the data, not just edit it.
+
+**From functions to classes.** I first wrote views as functions so I understood every step: read the request, query the database, render a template. Rewriting them as class-based views was much shorter, but it only made sense because I knew what the generic views were doing for me. Mixins also made Python's method resolution order concrete: `LoginRequiredMixin` has to sit to the left of the generic view, or the check runs too late.
+
+**Security is a design decision.** The lesson I will remember is the difference between **authentication** and **authorisation**. After adding `LoginRequiredMixin` everywhere, I thought the app was protected. Then, logged in as carrier A, I opened `/vehicules/update/7/` for a vehicle that belonged to carrier B, and I could change it and delete it without any error. Authentication only answers *"who are you?"*. Authorisation answers *"are you allowed to touch this object?"*. The fix was to filter the queryset by the logged-in company, so another company's vehicle simply returns a 404. That 404 also avoids confirming the vehicle even exists. Since then, anything about ownership (which company, which carrier) is decided on the server from `request.user`, never from a value the browser sends, whether it is a form field or an id in the URL.
+
+
+
+**What I take away.** Django rewards understanding its conventions: once I understood the request → URL → view → template path, every new feature fit into the same structure. Next, I want to deploy a Django project for real (environment variables, PostgreSQL, static files in production) and go further with the REST API and testing.
+
 **A B2B freight marketplace built with Django, made during my first academic project with the framework.**
 
 Shippers publish what they need to move. Carriers answer with an offer: a vehicle, a price and a delivery time. The shipper picks the best one.
@@ -164,21 +180,6 @@ The project was built workshop after workshop. The commit history follows the sa
 
 ---
 
-## My first academic experience with Django
-
-TransConnect is the first real project I built with Django, and the first time a school project felt like an actual product instead of an exercise.
-
-**Starting from the data.** The first workshop gave us a class diagram and a list of constraints. Turning it into models taught me that the model is the heart of a Django app: if a rule lives in `clean()` and `save()` calls `full_clean()`, it protects the data whether it arrives from a form, the admin or the shell. The first exercise was a "bug hunt" on a broken `Offre` model: a price stored as text, a delay that could be negative, a creation date that changed on every save. Finding these taught me to read a model as carefully as any other code.
-
-**Discovering how much Django gives for free.** The admin surprised me most. With a few lines I had search, filters, inline editing and custom actions. Building the integrity dashboard showed me that the admin is also a place to check the health of the data, not just edit it.
-
-**From functions to classes.** I first wrote views as functions so I understood every step: read the request, query the database, render a template. Rewriting them as class-based views was much shorter, but it only made sense because I knew what the generic views were doing for me. Mixins also made Python's method resolution order concrete: `LoginRequiredMixin` has to sit to the left of the generic view, or the check runs too late.
-
-**Security is a design decision.** The lesson I will remember is the difference between **authentication** and **authorisation**. After adding `LoginRequiredMixin` everywhere, I thought the app was protected. Then, logged in as carrier A, I opened `/vehicules/update/7/` for a vehicle that belonged to carrier B, and I could change it and delete it without any error. Authentication only answers *"who are you?"*. Authorisation answers *"are you allowed to touch this object?"*. The fix was to filter the queryset by the logged-in company, so another company's vehicle simply returns a 404. That 404 also avoids confirming the vehicle even exists. Since then, anything about ownership (which company, which carrier) is decided on the server from `request.user`, never from a value the browser sends, whether it is a form field or an id in the URL.
-
-**Working with AI, transparently.** I used an AI coding assistant during the project, as the module allowed. The rule was to log every use in [`AI_LOG.md`](AI_LOG.md): the prompt, what the AI produced, where it was wrong compared with the specification, and what I corrected. That log turned out to be one of the most useful parts of the project. It forced me to review and understand every suggestion instead of pasting it, and some of the most instructive bugs were in AI-generated code.
-
-**What I take away.** Django rewards understanding its conventions: once I understood the request → URL → view → template path, every new feature fit into the same structure. Next, I want to deploy a Django project for real (environment variables, PostgreSQL, static files in production) and go further with the REST API and testing.
 
 ---
 
