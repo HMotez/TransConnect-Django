@@ -1,7 +1,7 @@
 [project]
 name = "workshop"
 version = "0.1.0"
-description = "Add your description here"
+description = "TransConnect: B2B freight marketplace built with Django (ESPRIT 3IA4 workshop project)"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
