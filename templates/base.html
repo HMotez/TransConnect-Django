@@ -36,6 +36,11 @@
             <a href="{% url 'expeditions:Liste' %}" class="{% if app == 'expeditions' %}active{% endif %}">Expéditions</a>
             <a href="{% url 'Vehicules:liste' %}" class="{% if app == 'Vehicules' %}active{% endif %}">Véhicules</a>
             <a href="{% url 'offres:liste' %}" class="{% if app == 'offres' %}active{% endif %}">Offres</a>
+            {% if user.entreprise.type_entreprise == 'transporteur' %}
+            <a href="{% url 'Vehicules:liste' %}?mine=1">Mes véhicules</a>
+            {% elif user.entreprise.type_entreprise == 'chargeur' %}
+            <a href="{% url 'expeditions:ajouter' %}" class="{% if url == 'ajouter' and app == 'expeditions' %}active{% endif %}">Publier une expédition</a>
+            {% endif %}
             <a href="{% url 'admin:index' %}">Admin</a>
         </nav>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Changer de thème">

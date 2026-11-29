@@ -4,7 +4,9 @@
 
 {% block content %}
 <h1>Liste des expéditions publiées</h1>
+{% if user.entreprise.type_entreprise == 'chargeur' %}
 <p><a href="{% url 'expeditions:ajouter' %}">+ Nouvelle expédition</a></p>
+{% endif %}
 <table>
     <tr>
         <th>Référence</th>
@@ -22,8 +24,10 @@
         <td>{{ e.date_souhaitee|date:"d/m/Y" }}</td>
         <td>{{ e.entreprise }}</td>
         <td>
+            {% if user.is_authenticated and e.entreprise.utilisateur_id == user.pk %}
             <a href="{% url 'expeditions:modifier' e.reference %}">Update</a> |
             <a href="{% url 'expeditions:supprimer' e.reference %}">Delete</a>
+            {% endif %}
         </td>
     </tr>
     {% empty %}

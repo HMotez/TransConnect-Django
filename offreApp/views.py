@@ -1,11 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
-from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from EntrepriseApp.models import Entreprise
+from EntrepriseApp.mixins import TransporteurRequisMixin
 from ExpeditionApp.models import Expedition
 from VehiculeApp.models import Vehicule
 
@@ -25,11 +24,6 @@ class OffreListView(ListView):
             .order_by('-created_at')
         )
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        # Pas d'authentification : on choisit "pour le compte de quel transporteur" on propose
-        context['transporteurs'] = Entreprise.objects.filter(type_entreprise='transporteur').order_by('raison_sociale')
-        return context
 
 
 class OffreDetailView(DetailView):
@@ -41,19 +35,15 @@ class OffreDetailView(DetailView):
         return Offre.objects.select_related('expedition', 'transporteur', 'vehicule')
 
 
-class OffreCreateView(LoginRequiredMixin, CreateView):
+class OffreCreateView(TransporteurRequisMixin, CreateView):
     """CreateView corrigée (section VI) : jamais fields = '__all__'."""
     model = Offre
     fields = ['expedition', 'vehicule', 'prix', 'delai_jours']  # transporteur et statut retirés
     template_name = 'offres/form.html'
 
     def get_entreprise_courante(self):
-        # Pas d'authentification à ce stade : l'entreprise est passée dans l'URL
-        if not hasattr(self, '_entreprise'):
-            self._entreprise = get_object_or_404(
-                Entreprise, pk=self.kwargs['entreprise_id'], type_entreprise='transporteur'
-            )
-        return self._entreprise
+        # Déduite de l'utilisateur connecté, jamais demandée au client
+        return self.request.user.entreprise
 
     def get_form(self, form_class=None):
         form = super().get_form(form_class)
@@ -79,7 +69,7 @@ class OffreCreateView(LoginRequiredMixin, CreateView):
         return context
 
     def form_valid(self, form):
-        # transporteur : fixé côté serveur à partir de l'URL
+        # transporteur : fixé côté serveur à partir de request.user
         form.instance.transporteur = self.get_entreprise_courante()
         # statut : jamais exposé → valeur par défaut du modèle ('proposee')
         try:

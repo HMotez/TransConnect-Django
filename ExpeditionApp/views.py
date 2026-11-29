@@ -1,8 +1,7 @@
-from django.http import request
 from django.shortcuts import get_object_or_404, render
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse, reverse_lazy
+from EntrepriseApp.mixins import ChargeurRequisMixin
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 from ExpeditionApp.models import Expedition
 from .forms import ExpeditionForm
@@ -65,12 +64,19 @@ class ExpeditionDetailView(DetailView):
         return context
 
 
-class ExpeditionCreateView(LoginRequiredMixin, CreateView):
+class ExpeditionsDeMonEntrepriseMixin:
+    """Section VII : une expédition d'une autre entreprise devient introuvable (404)."""
+    def get_queryset(self):
+        return Expedition.objects.filter(entreprise=self.request.user.entreprise)
+
+
+class ExpeditionCreateView(ChargeurRequisMixin, CreateView):
     model = Expedition
     form_class = ExpeditionForm
     template_name = 'expeditions/form.html'
 
     def form_valid(self, form):
+        form.instance.entreprise = self.request.user.entreprise  # jamais choisie par le client
         messages.success(self.request, "Expédition créée avec succès.")
         return super().form_valid(form)
 
@@ -78,7 +84,7 @@ class ExpeditionCreateView(LoginRequiredMixin, CreateView):
         return reverse('expeditions:detail', args=[self.object.reference])
 
 
-class ExpeditionUpdateView(LoginRequiredMixin, UpdateView):
+class ExpeditionUpdateView(ChargeurRequisMixin, ExpeditionsDeMonEntrepriseMixin, UpdateView):
     model = Expedition
     form_class = ExpeditionForm
     template_name = 'expeditions/form.html'
@@ -93,7 +99,7 @@ class ExpeditionUpdateView(LoginRequiredMixin, UpdateView):
         return reverse('expeditions:detail', args=[self.object.reference])
 
 
-class ExpeditionDeleteView(LoginRequiredMixin, DeleteView):
+class ExpeditionDeleteView(ChargeurRequisMixin, ExpeditionsDeMonEntrepriseMixin, DeleteView):
     model = Expedition
     template_name = 'expeditions/confirm_delete.html'
     context_object_name = 'expedition'

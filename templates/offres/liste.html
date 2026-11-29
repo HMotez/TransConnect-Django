@@ -5,14 +5,9 @@
 {% block content %}
 <h1>Liste des offres ({{ offres|length }} offre{{ offres|length|pluralize }})</h1>
 
-<p>
-    Proposer une offre en tant que :
-    {% for t in transporteurs %}
-        <a href="{% url 'offres:ajouter' t.pk %}">+ {{ t.raison_sociale }}</a>
-    {% empty %}
-        <em>aucune entreprise transporteur enregistrée</em>
-    {% endfor %}
-</p>
+{% if user.entreprise.type_entreprise == 'transporteur' %}
+<p><a href="{% url 'offres:ajouter' %}">+ Proposer une offre</a></p>
+{% endif %}
 
 <table>
     <tr>

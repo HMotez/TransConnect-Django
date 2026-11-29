@@ -1,13 +1,9 @@
 from django import forms
-from EntrepriseApp.models import Entreprise
 from .models import Vehicule
 
 
 class VehiculeForm(forms.ModelForm):
     class Meta:
         model = Vehicule
-        fields = '__all__'
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['entreprise'].queryset = Entreprise.objects.filter(type_entreprise='transporteur')
+        # entreprise : fixée côté serveur à partir de request.user, jamais fournie par le client
+        fields = ['immatriculation', 'type_vehicule', 'capacite_kg', 'disponible']

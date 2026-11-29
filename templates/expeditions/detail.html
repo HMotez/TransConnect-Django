@@ -4,10 +4,16 @@
 
 {% block content %}
 <h1>Détails de l'expédition {{ expedition.reference }}</h1>
+{% if user.is_authenticated %}
 <p>
+    {% if expedition.entreprise.utilisateur_id == user.pk %}
     <a href="{% url 'expeditions:modifier' expedition.reference %}">Modifier</a> |
     <a href="{% url 'expeditions:supprimer' expedition.reference %}">Supprimer</a>
+    {% elif user.entreprise.type_entreprise == 'transporteur' and expedition.statut == 'publiee' %}
+    <a href="{% url 'offres:ajouter' %}?expedition={{ expedition.pk }}">Proposer une offre</a>
+    {% endif %}
 </p>
+{% endif %}
 <table>
     <tr>
         <th>Entreprise</th>

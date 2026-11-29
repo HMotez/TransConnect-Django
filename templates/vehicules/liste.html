@@ -4,7 +4,9 @@
 
 {% block content %}
 <h1>Liste des véhicules ({{ vehicules|length }} véhicule{{ vehicules|length|pluralize }})</h1>
+{% if user.entreprise.type_entreprise == 'transporteur' %}
 <p><a href="{% url 'Vehicules:create' %}">+ Nouveau véhicule</a></p>
+{% endif %}
 <table>
     <tr>
         <th>Immatriculation</th>
@@ -22,8 +24,10 @@
         <td>{{ v.disponible|yesno:"Oui,Non" }}</td>
         <td>{{ v.entreprise }}</td>
         <td>
+            {% if user.is_authenticated and v.entreprise.utilisateur_id == user.pk %}
             <a href="{% url 'Vehicules:update' v.pk %}">Update</a> |
             <a href="{% url 'Vehicules:delete' v.pk %}">Delete</a>
+            {% endif %}
         </td>
     </tr>
     {% empty %}

@@ -45,7 +45,9 @@
     <tr><td colspan="4">Aucun véhicule</td></tr>
     {% endfor %}
 </table>
-<p><a href="{% url 'offres:ajouter' entreprise.pk %}">+ Proposer une offre pour cette entreprise</a></p>
+{% if entreprise.utilisateur_id == user.pk %}
+<p><a href="{% url 'offres:ajouter' %}">+ Proposer une offre</a></p>
+{% endif %}
 {% else %}
 <h2>Expéditions ({{ expeditions|length }})</h2>
 <table>
