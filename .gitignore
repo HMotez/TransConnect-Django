@@ -4,3 +4,4 @@ __pycache__/
 *.sqlite3
 db_MoetezHM.sqlite3
 .playwright-mcp/
+.env
