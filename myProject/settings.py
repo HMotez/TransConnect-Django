@@ -53,6 +53,15 @@ INSTALLED_APPS = [
 ]
 
 REST_FRAMEWORK = {
+    # Filtres (?champ=valeur), recherche (?search=) et tri (?ordering=) sur toutes les listes
+    'DEFAULT_FILTER_BACKENDS': [
+        'django_filters.rest_framework.DjangoFilterBackend',
+        'rest_framework.filters.SearchFilter',
+        'rest_framework.filters.OrderingFilter',
+    ],
+    # Listes paginées : {"count", "next", "previous", "results"}, 10 éléments par page (?page=2)
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 10,
     # Le premier authentifieur fixe la réponse d'un anonyme : JWT/Token -> 401 (Session en tête -> 403).
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
