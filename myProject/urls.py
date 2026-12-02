@@ -16,15 +16,27 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from EntrepriseApp.api_views import EntrepriseViewSet
 from EntrepriseApp.views import ConnexionView, InscriptionView
 from ExpeditionApp.apr_views import ExpeditionViewSet
+from offreApp.api_views import OffreViewSet
+from VehiculeApp.api_views import VehiculeViewSet
 from .views import accueil, homePageWithName
+from rest_framework.authtoken.views import obtain_auth_token
 from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 router= DefaultRouter()
 router.register('expeditions',ExpeditionViewSet)
+router.register('vehicules',VehiculeViewSet)
+router.register('offres',OffreViewSet)
+router.register('entreprises',EntrepriseViewSet)
 
 urlpatterns = [
+    path('api/auth/token/', obtain_auth_token),
+    path('api/auth/jwt/', TokenObtainPairView.as_view()),
+    path('api/auth/jwt/refresh/', TokenRefreshView.as_view()),
     path('api/', include(router.urls)),
+    path('api-auth/', include('rest_framework.urls')),
     path('users/inscription/', InscriptionView.as_view(), name='inscription'),
     path('users/login/', ConnexionView.as_view(), name='login'),
     path('users/', include('django.contrib.auth.urls')),
