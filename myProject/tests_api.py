@@ -218,7 +218,7 @@ class SecuriteAPITests(APITestCase):
                    self.admin_a: {o_a.pk, o_b.pk}}
         for user, ids in attendu.items():
             self.client.force_authenticate(user)
-            self.assertEqual({o['id'] for o in self.client.get(self.url('offres')).data}, ids, user.username)
+            self.assertEqual({o['id'] for o in self.client.get(self.url('offres')).data['results']}, ids, user.username)
 
     def test_offre_modif_autre_transporteur_404_proprietaire_200(self):
         o_b = self.offre(self.trans_b, self.vehicule_b, self.exp_b)
@@ -258,3 +258,35 @@ class SecuriteAPITests(APITestCase):
         self.assertEqual(self.client.get(self.url('entreprises')).status_code, 200)
         self.assertEqual(self.client.post(self.url('entreprises'), {}).status_code, 405)
         self.assertEqual(self.client.delete(self.url('entreprises', self.ent_a)).status_code, 405)
+
+    # --- Filtres et pagination (conservés du workshop API) ---
+
+    def test_pagination(self):
+        for _ in range(11):  # 2 expéditions dans setUp + 11 = 13 -> 2 pages de 10
+            self.expedition(self.ent_a)
+        self.client.force_authenticate(self.chargeur_a)
+        page1 = self.client.get(self.url('expeditions')).data
+        self.assertEqual((page1['count'], len(page1['results'])), (13, 10))
+        self.assertIsNotNone(page1['next'])
+        self.assertEqual(len(self.client.get(self.url('expeditions') + '?page=2').data['results']), 3)
+
+    def test_filtres_recherche_tri(self):
+        self.exp_b.statut = 'livree'
+        self.exp_b.ville_arrivee = 'Bizerte'
+        self.exp_b.save()
+        self.client.force_authenticate(self.chargeur_a)
+        refs = lambda q: [e['reference'] for e in self.client.get(self.url('expeditions') + q).data['results']]
+        self.assertEqual(refs('?statut=livree'), [self.exp_b.reference])
+        self.assertEqual(refs('?search=bizerte'), [self.exp_b.reference])
+        self.assertEqual(refs(f'?entreprise={self.ent_a.pk}'), [self.exp_a.reference])
+        self.assertEqual(refs('?ordering=created_at'), [self.exp_a.reference, self.exp_b.reference])
+        r = self.client.get(self.url('vehicules') + '?type_vehicule=fourgon&disponible=true').data
+        self.assertEqual(r['count'], 2)
+
+    def test_filtre_offres_ne_contourne_pas_le_queryset(self):
+        """?expedition= filtre DANS les offres autorisées : un transporteur ne voit pas celles du concurrent."""
+        self.offre(self.trans_a, self.vehicule_a, self.exp_a)
+        self.offre(self.trans_b, self.vehicule_b, self.exp_a)
+        self.client.force_authenticate(self.transporteur_a)
+        r = self.client.get(self.url('offres') + f'?expedition={self.exp_a.pk}').data
+        self.assertEqual([o['transporteur'] for o in r['results']], [self.trans_a.pk])

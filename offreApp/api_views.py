@@ -11,6 +11,8 @@ class OffreViewSet(viewsets.ModelViewSet):
     queryset = Offre.objects.all()
     serializer_class = OffreSerializer
     owner_field = 'transporteur'  # lu par IsOwnerEntrepriseOrAdmin
+    filterset_fields = ['statut', 'expedition', 'vehicule']  # appliqués après le filtrage par rôle de get_queryset
+    ordering_fields = ['prix', 'delai_jours', 'created_at']
 
     def get_permissions(self):
         if self.action == 'create':

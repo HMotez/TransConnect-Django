@@ -13,6 +13,9 @@ from offreApp.serializers import OffreSerializer
 class ExpeditionViewSet(viewsets.ModelViewSet):
     queryset = Expedition.objects.all().order_by('-created_at')
     serializer_class = ExpeditionSerializer
+    filterset_fields = ['statut', 'ville_depart', 'ville_arrivee', 'entreprise', 'date_souhaitee']
+    search_fields = ['reference', 'ville_depart', 'ville_arrivee', 'description']
+    ordering_fields = ['date_souhaitee', 'poids_kg', 'created_at']
 
     def get_permissions(self):
         if self.action == 'create':

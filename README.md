@@ -22,7 +22,7 @@ TransConnect connects companies that need to ship goods with transport companies
 - **Shippers** publish expeditions and receive offers.
 - **Carriers** manage their fleet and send offers with a vehicle, a price and a delivery time.
 - **Admins** get a customised dashboard with filters, CSV export and data integrity checks.
-- **REST API** at `/api/` (expeditions, vehicles, offers, companies), secured with JWT, Token, Session and Basic authentication (see [Sécurité](#sécurité)).
+- **REST API** at `/api/` (expeditions, vehicles, offers, companies), secured with JWT, Token, Session and Basic authentication (see [Sécurité](#sécurité)). Lists are paginated (10 per page, `?page=2`) and support filters (`?statut=publiee`), search (`?search=tunis`) and ordering (`?ordering=-poids_kg`).
 
 Each user can only edit their own data. Business rules (vehicle capacity, one active offer per carrier, automatic assignment when an offer is accepted) are enforced in the models.
 
@@ -132,12 +132,13 @@ Choix d'implémentation :
 
 ### Résultat des tests
 
-`uv run python manage.py test` : **43 tests OK**. Sur ce total, 30 tests de sécurité se trouvent dans `myProject/tests_api.py` :
+`uv run python manage.py test` : **46 tests OK**. Sur ce total, 33 tests d'API se trouvent dans `myProject/tests_api.py` :
 - les 10 cas de la matrice 401/403 ;
 - Basic et Token ;
 - JWT : obtention, payload, jeton falsifié (401), jeton expiré (401) puis refresh (200) ;
 - véhicules et offres : création, propriétaire, admin, queryset par rôle, véhicule d'un autre transporteur (400), statut non modifiable ;
-- l'endpoint `/offres/` d'une expédition et l'entreprise en lecture seule.
+- l'endpoint `/offres/` d'une expédition et l'entreprise en lecture seule ;
+- filtres, recherche, tri et pagination. Un filtre comme `?expedition=` ne contourne pas le filtrage par rôle : un transporteur ne voit toujours pas les offres de ses concurrents.
 
 ## Author
 
