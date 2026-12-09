@@ -31,7 +31,7 @@ async def main():
         assert annotations["rechercher_livres"].read_only_hint is True
         assert annotations["lister_livres"].read_only_hint is True
 
-        r = await client.call_tool("rechercher_livres", {"texte": "a"})        # min_length=2
+        r = await client.call_tool("rechercher_livres", {"texte": "a"})       
         assert r.is_error, r
 
         r = await client.call_tool("emprunter_livre", {"code": "abc"})         # pattern LIV-\d{3}
